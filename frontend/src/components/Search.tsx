@@ -5,9 +5,10 @@ export function Search() {
   const [videoQuery, setVideoQuery] = useState('')
   const [imageQuery, setImageQuery] = useState('')
   const [chatQuery, setChatQuery] = useState('')
+  const [mediaQuery, setMediaQuery] = useState('')
   const [engine, setEngine] = useState('google')
 
-  const openExternalSearch = (value: string, type: 'web' | 'video' | 'image' | 'chat') => {
+  const openExternalSearch = (value: string, type: 'web' | 'video' | 'image' | 'chat' | 'media') => {
     const query = value.trim()
     if (!query) {
       return
@@ -22,6 +23,8 @@ export function Search() {
       url = 'https://yandex.com/images/search?text=' + encoded
     } else if (type === 'chat') {
       url = 'https://chat.openai.com/?q=' + encoded
+    } else if (type === 'media') {
+      url = 'https://m.vkvideo.ru/?q=' + encoded + '&action=search'
     } else if (engine === 'duckduck') {
       url = 'https://duckduckgo.com/?q=' + encoded
     } else if (engine === 'yandex') {
@@ -75,6 +78,28 @@ export function Search() {
               if (event.key === 'Enter') {
                 event.preventDefault()
                 openExternalSearch(videoQuery, 'video')
+              }
+            }}
+          />
+        </div>
+      </section>
+
+      <section className="search-box">
+        <div className="search-box-items">
+          <img
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23007aff'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E"
+            alt="video search icon"
+            className="youtube-icon"
+          />
+          <input
+            placeholder="Поиск фильма аниме сериалы"
+            aria-label="Поиск фильма аниме сериалы"
+            value={mediaQuery}
+            onChange={(event) => setMediaQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                openExternalSearch(mediaQuery, 'media')
               }
             }}
           />
