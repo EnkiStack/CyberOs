@@ -8,6 +8,7 @@ import { Folders, type FolderItem } from "./components/Folders";
 import { Music } from "./components/Music";
 import { Notification, type NotificationItem } from "./components/Notification";
 import { Search } from "./components/Search";
+import { Widgets } from "./components/Widgets";
 import Footer from "./components/Footer";
 
 const STORAGE_KEY = "cyberstart-folders-v1";
@@ -622,8 +623,14 @@ function App() {
 
       <Notification items={notifications} />
 
+      <nav className="panel-nav" aria-label="Быстрая навигация">
+        <a href="#panel-folders">Папки</a>
+        <a href="#panel-main">Главная</a>
+        <a href="#panel-widgets">Виджеты</a>
+      </nav>
+
       <main style={{ fontSize: `${fontSize}px` }}>
-        <aside className="my-links">
+        <aside className="my-links" id="panel-folders">
           <div className="folders-container">
             <Folders
               items={folders}
@@ -671,7 +678,7 @@ function App() {
           </div>
         </aside>
 
-        <div className="dashboard">
+        <div className="dashboard" id="panel-main">
           <section className="hero">
             <Clock />
             <p className="subtitle">Wake up, {userName}.</p>
@@ -749,7 +756,8 @@ function App() {
           </footer>
         </div>
 
-        <aside className="right-panel">
+        <aside className="right-panel" id="panel-widgets">
+          <Widgets />
           <Music
             isPlaying={isMusicPlaying}
             onToggle={() => setIsMusicPlaying((value) => !value)}
