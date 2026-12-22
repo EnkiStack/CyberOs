@@ -2,7 +2,6 @@
 
 # CYBERSTART
 
-### Твоя стартовая страница в стиле киберпанк: поиск, папки, погода, курсы валют и музыка в одном окне
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0b0d14)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
