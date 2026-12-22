@@ -1,4 +1,5 @@
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
+import { assetPath } from '../asset'
 
 type Track = {
   title: string
@@ -12,10 +13,12 @@ type MusicProps = {
 
 const STORAGE_KEY = 'cyberstart-custom-music-v1'
 
+const defaultTrackSrc = assetPath('legacy_site/assets/sounds/sakura-serenade_89861.mp3')
+
 const defaultTracks: Track[] = [
-  { title: 'My Favorite Song', src: '/legacy_site/assets/sounds/sakura-serenade_89861.mp3' },
-  { title: 'Night Pulse', src: '/legacy_site/assets/sounds/sakura-serenade_89861.mp3' },
-  { title: 'Dream Horizon', src: '/legacy_site/assets/sounds/sakura-serenade_89861.mp3' },
+  { title: 'My Favorite Song', src: defaultTrackSrc },
+  { title: 'Night Pulse', src: defaultTrackSrc },
+  { title: 'Dream Horizon', src: defaultTrackSrc },
 ]
 
 const readSavedTracks = (): Track[] => {

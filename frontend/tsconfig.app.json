@@ -5,6 +5,7 @@
     "composite": true,
     "declaration": true,
     "lib": ["DOM", "ES2020"],
+    "types": ["vite/client"],
     "jsx": "react-jsx",
     "moduleResolution": "bundler",
     "strict": true,

@@ -10,6 +10,7 @@ import { Notification, type NotificationItem } from "./components/Notification";
 import { Search } from "./components/Search";
 import { Widgets } from "./components/Widgets";
 import Footer from "./components/Footer";
+import { assetPath } from "./asset";
 
 const STORAGE_KEY = "cyberstart-folders-v1";
 const SETTINGS_STORAGE_KEY = "cyberstart-settings-v1";
@@ -78,26 +79,24 @@ const initialFolders: FolderItem[] = [
 
 const wallpaperLevels = [0.45, 0.6, 0.75, 0.9];
 
+const wallpaperUrl = `url("${assetPath('legacy_site/assets/images/bg.jpg')}")`;
+
 const wallpaperOptions = [
   {
     name: "Night pulse",
-    background:
-      "linear-gradient(135deg, rgba(16, 18, 30, 0.6), rgba(56, 28, 74, 0.38)), url('/legacy_site/assets/images/bg.jpg')",
+    background: `linear-gradient(135deg, rgba(16, 18, 30, 0.6), rgba(56, 28, 74, 0.38)), ${wallpaperUrl}`,
   },
   {
     name: "Neon violet",
-    background:
-      "linear-gradient(135deg, rgba(28, 16, 46, 0.62), rgba(14, 58, 96, 0.38)), url('/legacy_site/assets/images/bg.jpg')",
+    background: `linear-gradient(135deg, rgba(28, 16, 46, 0.62), rgba(14, 58, 96, 0.38)), ${wallpaperUrl}`,
   },
   {
     name: "Blue cyber",
-    background:
-      "linear-gradient(135deg, rgba(8, 20, 34, 0.66), rgba(23, 82, 114, 0.42)), url('/legacy_site/assets/images/bg.jpg')",
+    background: `linear-gradient(135deg, rgba(8, 20, 34, 0.66), rgba(23, 82, 114, 0.42)), ${wallpaperUrl}`,
   },
   {
     name: "Dark synth",
-    background:
-      "linear-gradient(135deg, rgba(11, 15, 23, 0.72), rgba(61, 39, 76, 0.5)), url('/legacy_site/assets/images/bg.jpg')",
+    background: `linear-gradient(135deg, rgba(11, 15, 23, 0.72), rgba(61, 39, 76, 0.5)), ${wallpaperUrl}`,
   },
 ];
 
