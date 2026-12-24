@@ -52,6 +52,27 @@ body {
   display: none;
 }
 
+.panel-nav-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(124, 77, 255, 0.28);
+  background: rgba(124, 77, 255, 0.14);
+  color: #e6e2ff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.panel-nav-btn:hover,
+.panel-nav-btn.is-active {
+  background: linear-gradient(135deg, var(--purple), rgba(0, 229, 255, 0.55));
+  border-color: rgba(0, 229, 255, 0.5);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(124, 77, 255, 0.35);
+}
+
 main {
   display: grid;
   grid-template-columns: clamp(230px, 22vw, 340px) minmax(0, 1fr) clamp(250px, 24vw, 340px);
@@ -658,6 +679,16 @@ main {
   height: 17px;
 }
 
+.search-more {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 18px);
+}
+
+.search-more-toggle {
+  display: none;
+}
+
 footer {
   display: flex;
   align-items: center;
@@ -981,6 +1012,8 @@ footer a:hover {
 
 .modal-content {
   width: min(440px, calc(100vw - 32px));
+  max-height: 90dvh;
+  overflow-y: auto;
   background: rgba(20, 20, 35, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 20px;
@@ -991,6 +1024,21 @@ footer a:hover {
 
 .settings-modal-content {
   width: min(620px, calc(100vw - 32px));
+}
+
+.help-modal-content {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.help-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #d6d0f7;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .settings-field {
@@ -1270,39 +1318,34 @@ footer a:hover {
     position: sticky;
     top: 0;
     z-index: 50;
-    padding: 8px 12px;
-    background: rgba(10,12,20,0.9);
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+    background: rgba(10, 12, 20, 0.92);
     backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-  }
-
-  .panel-nav a {
-    flex: 1;
-    text-align: center;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: rgba(124,77,255,0.14);
-    border: 1px solid rgba(124,77,255,0.28);
-    color: #e6e2ff;
-    text-decoration: none;
-    font-size: 14px;
-  }
-
-  .panel-nav a:hover {
-    background: var(--purple);
-    color: #ffffff;
-  }
-
-  [id] {
-    scroll-margin-top: 64px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   main {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
     min-height: 0;
-    padding: 12px;
+    padding: 12px 12px max(16px, env(safe-area-inset-bottom));
     gap: 14px;
+  }
+
+  main > .my-links,
+  main > .dashboard,
+  main > .right-panel {
+    display: none;
+  }
+
+  main > .my-links.is-mobile-active,
+  main > .dashboard.is-mobile-active,
+  main > .right-panel.is-mobile-active {
+    display: flex;
+  }
+
+  main > .dashboard.is-mobile-active {
+    display: flex;
   }
 
   .my-links,
@@ -1333,6 +1376,140 @@ footer a:hover {
     margin-top: 0;
   }
 
+  .search-box-items {
+    gap: 6px;
+    padding: 4px 6px;
+    min-height: 48px;
+  }
+
+  .search-icon {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .search-box input {
+    font-size: 16px;
+    padding: 10px 6px;
+  }
+
+  .search-box select.search-engine {
+    min-width: 84px;
+    min-height: 38px;
+    padding: 8px;
+    font-size: 14px;
+  }
+
+  .search-submit {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .search-more-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(124, 77, 255, 0.28);
+    background: rgba(124, 77, 255, 0.1);
+    color: #e6e2ff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .search-more-caret {
+    transition: transform 0.2s ease;
+  }
+
+  .search-more-toggle.is-open .search-more-caret {
+    transform: rotate(180deg);
+  }
+
+  .search-more {
+    display: none;
+  }
+
+  .search-more.is-open {
+    display: flex;
+  }
+
+  .button-change-wallpaper {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+
+  .widget-refresh {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .city-input,
+  .city-submit {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+
+  .player-control-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .music-player .play-btn {
+    width: 52px;
+    height: 52px;
+  }
+
+  .song-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .player-info {
+    min-width: 0;
+  }
+
+  .modal {
+    padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom));
+  }
+
+  .modal-content,
+  .settings-modal-content,
+  .help-modal-content {
+    width: calc(100vw - 24px);
+  }
+
+  .modal-btn,
+  .control-btn {
+    min-height: 44px;
+  }
+
+  .wallpaper-picker-wrap {
+    position: static;
+  }
+
+  .wallpaper-picker {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9998;
+    width: calc(100vw - 32px);
+    max-width: 360px;
+    max-height: 80dvh;
+    overflow-y: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   #clock {
     font-size: clamp(48px, 10vw, 88px);
   }
@@ -1340,46 +1517,12 @@ footer a:hover {
 
 @media (max-width: 767px) {
   main {
-    padding: 10px 8px;
+    padding: 10px 8px max(16px, env(safe-area-inset-bottom));
     gap: 12px;
   }
 
   .search-container {
     gap: 10px;
-  }
-
-  .search-box-items {
-    gap: 5px;
-    padding: 2px 4px 2px 2px;
-  }
-
-  .search-icon {
-    flex-basis: 30px;
-    width: 30px;
-    height: 30px;
-  }
-
-  .search-box input {
-    font-size: 13px;
-    padding: 9px 4px;
-  }
-
-  .search-box select.search-engine {
-    min-width: 90px;
-    padding: 6px 8px;
-    font-size: 12px;
-  }
-
-  .search-submit {
-    flex-basis: 28px;
-    width: 28px;
-    height: 28px;
-  }
-
-  .button-change-wallpaper {
-    width: 100%;
-    font-size: 13px;
-    padding: 8px 12px;
   }
 
   .folder-item .folder-name {
@@ -1406,9 +1549,9 @@ footer a:hover {
 }
 
 @media (max-width: 480px) {
-  .panel-nav a {
-    font-size: 12px;
-    padding: 7px 6px;
+  .panel-nav-btn {
+    font-size: 13px;
+    padding: 10px 6px;
   }
 
   #clock {
@@ -1419,20 +1562,11 @@ footer a:hover {
     font-size: 13px;
   }
 
-  .search-box input {
-    font-size: 12px;
-  }
-
   .search-box select.search-engine {
-    min-width: 80px;
+    min-width: 78px;
   }
 
   .box-buttom {
     padding: 10px;
-  }
-
-  .button-change-wallpaper {
-    padding: 7px 10px;
-    font-size: 12px;
   }
 }

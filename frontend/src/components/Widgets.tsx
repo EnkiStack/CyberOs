@@ -356,10 +356,12 @@ export function Widgets() {
 
         <form className="city-form" onSubmit={handleCitySubmit}>
           <input
-            type="text"
+            type="search"
             className="city-input"
             placeholder="Город..."
             aria-label="Название города"
+            enterKeyHint="search"
+            autoComplete="off"
             value={cityInput}
             onChange={(event) => {
               setCityInput(event.target.value)
@@ -369,7 +371,7 @@ export function Widgets() {
             }}
           />
           <button type="submit" className="city-submit" disabled={cityStatus === 'loading'}>
-            Найти
+            {cityStatus === 'loading' ? '...' : 'Найти'}
           </button>
         </form>
 

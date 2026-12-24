@@ -100,6 +100,8 @@ const wallpaperOptions = [
   },
 ];
 
+type MobilePanel = "main" | "folders" | "widgets";
+
 function App() {
   const [folders, setFolders] = useState<FolderItem[]>(() => {
     if (typeof window === "undefined") {
@@ -122,7 +124,7 @@ function App() {
   const [currentPathIds, setCurrentPathIds] = useState<string[]>([]);
   const [expandedFolderIds, setExpandedFolderIds] = useState<string[]>([]);
   const [deleteMode, setDeleteMode] = useState(false);
-  const [activeModal, setActiveModal] = useState<"folder" | "link" | "delete" | "settings" | null>(
+  const [activeModal, setActiveModal] = useState<"folder" | "link" | "delete" | "settings" | "help" | null>(
     null,
   );
   const [itemToDelete, setItemToDelete] = useState<FolderItem | null>(null);
@@ -180,10 +182,12 @@ function App() {
   });
   const [isWallpaperPickerOpen, setIsWallpaperPickerOpen] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [activePanel, setActivePanel] = useState<MobilePanel>("main");
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [settingsJson, setSettingsJson] = useState("");
   const wallpaperInputRef = useRef<HTMLInputElement | null>(null);
   const settingsFileInputRef = useRef<HTMLInputElement | null>(null);
+  const wallpaperPickerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(folders));
@@ -215,6 +219,55 @@ function App() {
       }),
     );
   }, [fontSize, userName]);
+
+  useEffect(() => {
+    if (!activeModal && !isWallpaperPickerOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsWallpaperPickerOpen(false);
+        if (activeModal) {
+          closeModal();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeModal, isWallpaperPickerOpen]);
+
+  useEffect(() => {
+    if (!activeModal) {
+      return;
+    }
+
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [activeModal]);
+
+  useEffect(() => {
+    if (!isWallpaperPickerOpen) {
+      return;
+    }
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (!wallpaperPickerRef.current?.contains(event.target as Node)) {
+        setIsWallpaperPickerOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+    };
+  }, [isWallpaperPickerOpen]);
 
   useEffect(() => {
     const payload: ExportedBackup = {
@@ -578,12 +631,14 @@ function App() {
 
     if (userAgent.includes("firefox")) {
       window.open("about:preferences#home", "_blank");
+      showNotification("Открыты настройки Firefox", "info");
       return;
     }
 
     if (userAgent.includes("chrome") || userAgent.includes("chromium") || userAgent.includes("edge")) {
-      const chromeUrl = userAgent.includes("edge") ? "edge://settings/startup" : "chrome://settings/startup";
+      const chromeUrl = userAgent.includes("edge") ? "edge://settings/startup" : "chrome://settings/onStartup";
       window.open(chromeUrl, "_blank");
+      showNotification("Откройте раздел «При запуске» и задайте эту страницу", "info");
       return;
     }
 
@@ -593,7 +648,7 @@ function App() {
     }
 
     showNotification(
-      "Браузер не позволяет сайту менять домашнюю страницу автоматически. Откройте настройки браузера вручную.",
+      "Откройте настройки браузера и задайте эту страницу как домашнюю вручную.",
       "info",
     );
   };
@@ -623,13 +678,31 @@ function App() {
       <Notification items={notifications} />
 
       <nav className="panel-nav" aria-label="Быстрая навигация">
-        <a href="#panel-folders">Папки</a>
-        <a href="#panel-main">Главная</a>
-        <a href="#panel-widgets">Виджеты</a>
+        <button
+          type="button"
+          className={`panel-nav-btn ${activePanel === "folders" ? "is-active" : ""}`}
+          onClick={() => setActivePanel("folders")}
+        >
+          Папки
+        </button>
+        <button
+          type="button"
+          className={`panel-nav-btn ${activePanel === "main" ? "is-active" : ""}`}
+          onClick={() => setActivePanel("main")}
+        >
+          Главная
+        </button>
+        <button
+          type="button"
+          className={`panel-nav-btn ${activePanel === "widgets" ? "is-active" : ""}`}
+          onClick={() => setActivePanel("widgets")}
+        >
+          Виджеты
+        </button>
       </nav>
 
-      <main style={{ fontSize: `${fontSize}px` }}>
-        <aside className="my-links" id="panel-folders">
+      <main style={{ fontSize: `${fontSize}px` }} data-active-panel={activePanel}>
+        <aside className={`my-links ${activePanel === "folders" ? "is-mobile-active" : ""}`} id="panel-folders">
           <div className="folders-container">
             <Folders
               items={folders}
@@ -677,7 +750,7 @@ function App() {
           </div>
         </aside>
 
-        <div className="dashboard" id="panel-main">
+        <div className={`dashboard ${activePanel === "main" ? "is-mobile-active" : ""}`} id="panel-main">
           <section className="hero">
             <Clock />
             <p className="subtitle">Wake up, {userName}.</p>
@@ -686,11 +759,13 @@ function App() {
           <Search />
 
           <div className="box-buttom">
-            <div className="wallpaper-picker-wrap">
+            <div className="wallpaper-picker-wrap" ref={wallpaperPickerRef}>
               <button
                 type="button"
                 className="button-change-wallpaper"
                 onClick={() => setIsWallpaperPickerOpen((current) => !current)}
+                aria-expanded={isWallpaperPickerOpen}
+                aria-haspopup="dialog"
               >
                 Обои
               </button>
@@ -744,6 +819,7 @@ function App() {
             <button
               type="button"
               className="button-change-wallpaper how-to-use"
+              onClick={() => setActiveModal("help")}
             >
               Как использовать
             </button>
@@ -755,7 +831,7 @@ function App() {
           </footer>
         </div>
 
-        <aside className="right-panel" id="panel-widgets">
+        <aside className={`right-panel ${activePanel === "widgets" ? "is-mobile-active" : ""}`} id="panel-widgets">
           <Widgets />
           <Music
             isPlaying={isMusicPlaying}
@@ -767,8 +843,29 @@ function App() {
       <div
         className={`modal ${activeModal ? "is-open" : ""}`}
         aria-hidden={!activeModal}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            closeModal();
+          }
+        }}
       >
-        {activeModal === "delete" && itemToDelete ? (
+        {activeModal === "help" ? (
+          <div className="modal-content help-modal-content">
+            <div className="modal-title">Как пользоваться</div>
+            <ul className="help-list">
+              <li>Главная: ищите в Google, YouTube, VK Видео, картинках и ChatGPT прямо с панели.</li>
+              <li>Папки: создавайте папки и сохраняйте ссылки. Удаление включается кнопкой «Удалить».</li>
+              <li>Виджеты: выберите город для погоды, курсы валют обновляются автоматически.</li>
+              <li>Музыка: добавляйте свои треки кнопкой «+» и управляйте плеером.</li>
+              <li>Настройки: смена имени, размера шрифта, экспорт/импорт профиля в JSON.</li>
+            </ul>
+            <div className="modal-buttons">
+              <button type="button" className="modal-btn modal-btn-confirm" onClick={closeModal}>
+                Понятно
+              </button>
+            </div>
+          </div>
+        ) : activeModal === "delete" && itemToDelete ? (
           <div className="modal-content">
             <div className="modal-title">Удалить элемент?</div>
             <p className="modal-text">
@@ -848,6 +945,9 @@ function App() {
             <div className="settings-actions">
               <button type="button" className="modal-btn modal-btn-confirm" onClick={handleSetAsHomepage}>
                 Сделать домашней страницей
+              </button>
+              <button type="button" className="modal-btn" onClick={() => setActiveModal("help")}>
+                Как использовать
               </button>
             </div>
 
